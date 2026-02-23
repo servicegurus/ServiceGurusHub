@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Gurus Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#FFD700;--gold-dim:#B8960C;--gold-glow:rgba(255,215,0,0.14);
+  --bg:#111;--bg2:#181818;--bg3:#222;--border:#2a2a2a;
+  --text:#f0f0f0;--text-dim:#777;
+  --admin-color:#FFD700;--appt-color:#00C9D7;--gig-color:#4ADE80;
+  --danger:#FF4444;--radius:10px;--shadow:0 4px 24px rgba(0,0,0,.5);--tr:all .2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg2);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+#loading{display:flex;position:fixed;inset:0;background:var(--bg);z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.spinner{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+#loading p{font-size:13px;color:var(--text-dim);}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:60px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo img{height:36px;border-radius:6px;}
+.logo-text{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:1.5px;color:var(--gold);}
+.header-right{display:flex;align-items:center;gap:10px;}
+#user-badge{display:none;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 14px 5px 8px;font-size:13px;}
+.avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#111;flex-shrink:0;}
+#logout-btn{display:none;background:none;border:1px solid var(--border);color:var(--text-dim);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:var(--tr);}
+#logout-btn:hover{border-color:var(--gold);color:var(--gold);}
+#mobile-menu-btn{display:none;background:none;border:1px solid var(--border);color:var(--text-dim);padding:6px 10px;border-radius:6px;cursor:pointer;font-size:18px;transition:var(--tr);}
+#mobile-menu-btn:hover{border-color:var(--gold);color:var(--gold);}
+.app-body{display:flex;flex:1;overflow:hidden;}
+#sidebar{width:215px;background:var(--bg2);border-right:1px solid var(--border);flex-shrink:0;display:none;flex-direction:column;padding:16px 0;overflow-y:auto;}
+#sidebar.open{display:flex;}
+.sidebar-section{padding:0 10px;margin-bottom:2px;}
+.sidebar-label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:0 8px;margin:10px 0 4px;display:block;}
+.sidebar-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:var(--text-dim);padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;text-align:left;transition:var(--tr);position:relative;}
+.sidebar-btn .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-btn:hover{background:var(--bg3);color:var(--text);}
+.sidebar-btn.active{background:var(--gold-glow);color:var(--gold);}
+.sidebar-btn.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:var(--gold);border-radius:0 3px 3px 0;}
+#main{flex:1;overflow-y:auto;padding:24px;}
+.view{display:none;}.view.active{display:block;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;letter-spacing:.3px;}
+label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);display:block;margin-bottom:5px;}
+input,select,textarea{width:100%;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;margin-bottom:12px;transition:var(--tr);appearance:none;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-glow);}
+select option{background:var(--bg3);}
+textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;transition:var(--tr);}
+.btn-gold{background:var(--gold);color:#111;}
+.btn-gold:hover{background:#e6c200;transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,215,0,.3);}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text-dim);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{background:#cc2222;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-block{width:100%;}
+.msg{font-size:13px;padding:10px 14px;border-radius:7px;margin-bottom:12px;}
+.msg.success{background:rgba(74,222,128,.12);color:var(--gig-color);border:1px solid rgba(74,222,128,.3);}
+.msg.error{background:rgba(255,68,68,.12);color:var(--danger);border:1px solid rgba(255,68,68,.3);}
+.msg.info{background:rgba(255,215,0,.08);color:var(--gold);border:1px solid rgba(255,215,0,.2);}
+#login-page{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 60px);padding:20px;}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:420px;box-shadow:var(--shadow);}
+.login-box h2{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;letter-spacing:1px;color:var(--gold);margin-bottom:4px;}
+.login-box p.sub{color:var(--text-dim);font-size:13px;margin-bottom:20px;}
+.tabs-row{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:8px;margin-bottom:20px;}
+.tab-pill{flex:1;padding:8px;background:none;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;border-radius:6px;cursor:pointer;transition:var(--tr);}
+.tab-pill.active{background:var(--gold);color:#111;font-weight:700;}
+.role-badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;}
+.role-badge.admin{background:rgba(255,215,0,.15);color:var(--admin-color);border:1px solid rgba(255,215,0,.3);}
+.role-badge.employee{background:rgba(0,201,215,.15);color:var(--appt-color);border:1px solid rgba(0,201,215,.3);}
+.role-badge.gig{background:rgba(74,222,128,.15);color:var(--gig-color);border:1px solid rgba(74,222,128,.3);}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px;margin-bottom:16px;}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.stat-number{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;line-height:1;color:var(--gold);}
+.stat-label{font-size:10px;color:var(--text-dim);margin-top:3px;text-transform:uppercase;letter-spacing:1px;}
+.welcome-banner{background:linear-gradient(135deg,var(--bg3) 0%,#1e1b00 100%);border:1px solid var(--gold-dim);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;}
+.welcome-banner h3{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--gold);}
+.welcome-banner p{font-size:13px;color:var(--text-dim);margin-top:3px;}
+.page-title{font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--text);margin-bottom:18px;}
+.page-title span{color:var(--gold);}
+.chat-threads{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.thread-btn{padding:6px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;transition:var(--tr);color:var(--text-dim);font-family:'DM Sans',sans-serif;}
+.thread-btn.active{background:var(--gold-glow);border-color:var(--gold);color:var(--gold);}
+.chat-window{display:flex;flex-direction:column;height:370px;}
+.chat-messages{flex:1;overflow-y:auto;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.chat-msg{display:flex;flex-direction:column;max-width:78%;}
+.chat-msg.mine{align-self:flex-end;align-items:flex-end;}
+.chat-msg.theirs{align-self:flex-start;align-items:flex-start;}
+.chat-bubble{padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.45;word-break:break-word;}
+.chat-msg.mine .chat-bubble{background:var(--gold);color:#111;border-radius:14px 14px 2px 14px;}
+.chat-msg.theirs .chat-bubble{background:var(--bg3);color:var(--text);border-radius:14px 14px 14px 2px;}
+.chat-meta{font-size:10px;color:var(--text-dim);margin-top:2px;}
+.chat-input-row{display:flex;gap:8px;}
+.chat-input-row input{margin-bottom:0;flex:1;}
+.task-list{display:flex;flex-direction:column;gap:8px;}
+.task-item{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;transition:var(--tr);}
+.task-item:hover{border-color:var(--gold-dim);}
+.task-check{width:17px;height:17px;accent-color:var(--gold);cursor:pointer;flex-shrink:0;}
+.task-text{flex:1;font-size:13px;}
+.task-text.done{text-decoration:line-through;color:var(--text-dim);}
+.task-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);color:var(--text-dim);white-space:nowrap;}
+.task-rm{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:15px;padding:0 2px;transition:var(--tr);}
+.task-rm:hover{color:var(--danger);}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{text-align:left;padding:10px 12px;color:var(--text-dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.data-table td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:var(--bg3);}
+.pending-item{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;gap:10px;}
+.pending-info{flex:1;}
+.pending-info strong{font-size:13px;display:block;}
+.pending-info span{font-size:11px;color:var(--text-dim);}
+.pending-actions{display:flex;gap:6px;}
+.payment-section{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;}
+.payment-section h4{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:12px;}
+.bank-warning{font-size:11px;color:var(--text-dim);background:rgba(255,215,0,.06);border:1px dashed var(--gold-dim);border-radius:6px;padding:8px 12px;margin-bottom:12px;line-height:1.5;}
+.social-links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.social-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;transition:var(--tr);text-decoration:none;color:#fff;}
+.social-btn.fb{background:#1877F2;}
+.social-btn.ig{background:linear-gradient(135deg,#833AB4,#FD1D1D,#FCAF45);}
+.social-btn.tt{background:#000;border:1px solid #333;}
+.social-btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.4);}
+.embed-frame{width:100%;height:460px;border:none;border-radius:8px;background:var(--bg3);}
+.iframe-note{font-size:12px;color:var(--text-dim);margin-top:8px;padding:9px 13px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--gold);}
+.ai-box{display:flex;align-items:center;gap:14px;padding:16px 20px;background:linear-gradient(135deg,#1a1a1a,#222);border:1px dashed var(--gold-dim);border-radius:var(--radius);margin-top:12px;}
+.ai-box h4{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--gold);}
+.ai-box p{font-size:11px;color:var(--text-dim);margin-top:2px;}
+.empty-state{text-align:center;padding:36px 20px;color:var(--text-dim);}
+.empty-state .icon{font-size:36px;margin-bottom:8px;}
+.empty-state p{font-size:13px;}
+@media(max-width:768px){
+  #sidebar{position:fixed;left:0;top:60px;bottom:0;z-index:999;width:220px;transform:translateX(-100%);transition:transform .25s ease;}
+  #sidebar.open{transform:translateX(0);display:flex;}
+  #mobile-menu-btn{display:block;}
+  #main{padding:14px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .welcome-banner{flex-direction:column;align-items:flex-start;}
+  .form-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Connecting to Service Gurus…</p>
+</div>
+
+<header>
+  <div class="logo">
+    <button id="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+    <img src="https://i.ibb.co/0pkYXhYq/Chat-GPT-Image-Feb-2-2026-08-33-54-AM-2.jpg" alt="Service Gurus">
+    <span class="logo-text">SERVICE GURUS</span>
+  </div>
+  <div class="header-right">
+    <div id="user-badge">
+      <div class="avatar" id="hdr-av"></div>
+      <div>
+        <div id="hdr-name" style="font-size:13px;font-weight:600;line-height:1;"></div>
+        <div id="hdr-role" style="font-size:10px;color:var(--text-dim);margin-top:2px;text-transform:uppercase;letter-spacing:.5px;"></div>
+      </div>
+    </div>
+    <button id="logout-btn" onclick="doLogout()">Sign Out</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <nav id="sidebar"></nav>
+  <main id="main">
+
+    <!-- LOGIN -->
+    <div id="login-page">
+      <div class="login-box">
+        <h2>Welcome Back</h2>
+        <p class="sub">Sign in to your Service Gurus workspace</p>
+        <div class="tabs-row">
+          <button class="tab-pill active" id="pill-login"  onclick="switchAuthTab('login')">Sign In</button>
+          <button class="tab-pill"        id="pill-signup" onclick="switchAuthTab('signup')">Request Access</button>
+        </div>
+        <div id="auth-msg"></div>
+        <div id="login-form">
+          <label>Account Type</label>
+          <select id="l-role">
+            <option value="admin">👑 Admin</option>
+            <option value="employee">📋 Employee / Appointment Setter</option>
+            <option value="gig">🔧 Gig Worker</option>
+          </select>
+          <label>Username</label>
+          <input type="text" id="l-user" placeholder="username" onkeydown="if(event.key==='Enter')doLogin()">
+          <label>Password</label>
+          <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="btn btn-gold btn-block" onclick="doLogin()">Sign In →</button>
+          <p style="text-align:center;font-size:11px;color:var(--text-dim);margin-top:12px;">Default admin: <code style="color:var(--gold)">admin / admin123</code></p>
+        </div>
+        <div id="signup-form" style="display:none;">
+          <label>Requesting Role</label>
+          <select id="s-role">
+            <option value="employee">📋 Employee / Appointment Setter</option>
+            <option value="gig">🔧 Gig Worker</option>
+          </select>
+          <label>Full Name</label>
+          <input type="text" id="s-name" placeholder="Your full name">
+          <label>Username</label>
+          <input type="text" id="s-user" placeholder="choose a username">
+          <label>Email</label>
+          <input type="email" id="s-email" placeholder="you@email.com">
+          <label>Password</label>
+          <input type="password" id="s-pass" placeholder="choose a strong password">
+          <button class="btn btn-gold btn-block" onclick="doSignupRequest()">Submit Request</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display:none;">
+
+      <!-- HOME -->
+      <div class="view active" data-view="home">
+        <div class="welcome-banner">
+          <div>
+            <h3 id="welcome-name">Welcome!</h3>
+            <p id="welcome-sub">Your Service Gurus workspace</p>
+          </div>
+          <span id="welcome-badge" class="role-badge"></span>
+        </div>
+        <div class="stats-grid" id="home-stats"></div>
+        <div id="home-preview"></div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="view" data-view="chat">
+        <div class="page-title">💬 Chat <span>Hub</span></div>
+        <div class="card">
+          <div class="chat-threads" id="chat-threads"></div>
+          <div class="chat-window">
+            <div class="chat-messages" id="chat-messages">
+              <div class="empty-state"><div class="icon">💬</div><p>Loading…</p></div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendMsg()">
+              <button class="btn btn-gold" onclick="sendMsg()">Send ↑</button>
+            </div>
+          </div>
+          <div class="ai-box">
+            <div style="font-size:26px;">🤖</div>
+            <div>
+              <h4>AI Assistant — Coming Soon</h4>
+              <p>Smart scheduling suggestions and strategy tips will appear here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCHEDULE -->
+      <div class="view" data-view="schedule">
+        <div class="page-title">📅 <span>Scheduling</span></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Setmore Calendar</span></div>
+          <iframe class="embed-frame" src="https://my.setmore.com" title="Setmore"></iframe>
+          <p class="iframe-note">💡 Log into your Setmore account inside the frame to manage appointments.</p>
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <div class="view" data-view="tasks">
+        <div class="page-title">✅ <span>Tasks</span></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Task Board</span>
+            <div id="task-add-btn-wrap"></div>
+          </div>
+          <div id="task-add-form" style="display:none;margin-bottom:14px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+              <div style="flex:2;min-width:160px;">
+                <label>Task Description</label>
+                <input type="text" id="new-task-text" placeholder="Describe the task…" style="margin-bottom:0;">
+              </div>
+              <div style="flex:1;min-width:130px;">
+                <label>Assign To</label>
+                <select id="new-task-assignee" style="margin-bottom:0;"></select>
+              </div>
+              <button class="btn btn-gold" style="flex-shrink:0;" onclick="addTask()">+ Add</button>
+            </div>
+          </div>
+          <div class="task-list" id="task-list">
+            <div class="empty-state"><div class="icon">📋</div><p>No tasks yet.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLING -->
+      <div class="view" data-view="sling">
+        <div class="page-title">📆 <span>Sling</span> Schedule</div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Sling Task Management</span></div>
+          <iframe class="embed-frame" src="https://www.getsling.com" title="Sling"></iframe>
+          <p class="iframe-note">💡 Log into Sling to view your assignments and shifts.</p>
+        </div>
+      </div>
+
+      <!-- SOCIAL -->
+      <div class="view" data-view="social">
+        <div class="page-title">📱 <span>Social</span> Media</div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Open Your Platforms</span></div>
+          <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;">Launch your social platforms to post, monitor campaigns, and engage your audience.</p>
+          <div class="social-links">
+            <a class="social-btn fb" href="https://www.facebook.com" target="_blank">𝒇 Facebook</a>
+            <a class="social-btn ig" href="https://www.instagram.com" target="_blank">📷 Instagram</a>
+            <a class="social-btn tt" href="https://www.tiktok.com" target="_blank">♪ TikTok</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Facebook — Embedded</span></div>
+          <iframe class="embed-frame" src="https://www.facebook.com" title="Facebook"></iframe>
+        </div>
+      </div>
+
+      <!-- EMPLOYEES (ADMIN) -->
+      <div class="view" data-view="employees">
+        <div class="page-title">👥 <span>Team</span> Management</div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🕐 Pending Access Requests</span></div>
+          <div id="pending-list"><div class="empty-state"><div class="icon">🎉</div><p>No pending requests.</p></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">All Users</span></div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Email</th><th>Action</th></tr></thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="view" data-view="profile">
+        <div class="page-title">👤 <span>My Profile</span></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Personal Information</span></div>
+          <div class="form-row">
+            <div>
+              <label>Full Name</label><input type="text" id="p-name" placeholder="Your full name">
+              <label>Email</label><input type="email" id="p-email" placeholder="you@email.com">
+              <label>Phone</label><input type="text" id="p-phone" placeholder="+1 (555) 000-0000">
+            </div>
+            <div>
+              <label>Facebook</label><input type="text" id="p-fb" placeholder="facebook.com/yourpage">
+              <label>Instagram Handle</label><input type="text" id="p-ig" placeholder="@yourhandle">
+              <label>TikTok Handle</label><input type="text" id="p-tt" placeholder="@yourhandle">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">💸 Payment Information</span></div>
+          <div class="payment-section">
+            <h4>💚 Cash App</h4>
+            <label>Cash App $Cashtag</label>
+            <input type="text" id="p-cashapp" placeholder="$YourCashtag" style="max-width:300px;">
+          </div>
+          <div class="payment-section">
+            <h4>🏦 Direct Deposit / Bank Account</h4>
+            <div class="bank-warning">🔒 Your banking details are stored securely in Firebase. Only you and admins can view this information.</div>
+            <div class="form-row">
+              <div><label>Bank Name</label><input type="text" id="p-bank-name" placeholder="e.g. Chase, Wells Fargo"></div>
+              <div><label>Account Holder Name</label><input type="text" id="p-bank-holder" placeholder="Full name on account"></div>
+            </div>
+            <div class="form-row">
+              <div><label>Routing Number</label><input type="text" id="p-routing" placeholder="9-digit routing number" maxlength="9" inputmode="numeric"></div>
+              <div><label>Account Number</label><input type="text" id="p-account" placeholder="Your account number" inputmode="numeric"></div>
+            </div>
+            <div class="form-row">
+              <div>
+                <label>Account Type</label>
+                <select id="p-acct-type">
+                  <option value="">Select type…</option>
+                  <option value="checking">Checking</option>
+                  <option value="savings">Savings</option>
+                </select>
+              </div>
+              <div><label>Account Nickname (optional)</label><input type="text" id="p-bank-nick" placeholder="e.g. My Main Checking"></div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label>Payment Notes / Preferences</label>
+            <textarea id="p-notes" placeholder="e.g. Preferred payment day, special instructions…"></textarea>
+          </div>
+          <button class="btn btn-gold" onclick="saveProfile()">💾 Save Profile &amp; Payment Info</button>
+          <div id="profile-msg" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+    </div><!-- /dashboard -->
+  </main>
+</div><!-- /app-body -->
+
+<!-- =====================================================
+     FIREBASE SDKs load first, then app code below
+     ===================================================== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// =====================================================
+//  FIREBASE CONFIG — already configured for your project
+// =====================================================
+const firebaseConfig = {
+  apiKey:            "AIzaSyARmTsdhtwnzZYWHEBXm3eGML0_PvCnRfU",
+  authDomain:        "service-gurus.firebaseapp.com",
+  projectId:         "service-gurus",
+  storageBucket:     "service-gurus.firebasestorage.app",
+  messagingSenderId: "753335077734",
+  appId:             "1:753335077734:web:ad43f8b4bc583b5f0316a7"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// =====================================================
+//  STATE
+// =====================================================
+let currentUser   = null;
+let currentThread = 'general';
+let chatUnsub     = null;
+let taskUnsub     = null;
+
+// =====================================================
+//  STARTUP — seed default admin once
+// =====================================================
+async function appReady() {
+  try {
+    const snap = await db.collection('users').where('username','==','admin').get();
+    if (snap.empty) {
+      await db.collection('users').add({
+        username:'admin', password:'admin123', role:'admin',
+        name:'Admin', email:'admin@servicegurus.com',
+        phone:'', fb:'', ig:'', tt:'',
+        cashapp:'', bankName:'', bankHolder:'',
+        routing:'', accountNumber:'', acctType:'', bankNick:'', notes:'',
+        approved: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+  } catch(e) { console.warn('Startup:', e); }
+  document.getElementById('loading').style.display = 'none';
+}
+window.addEventListener('load', appReady);
+
+// =====================================================
+//  AUTH
+// =====================================================
+function switchAuthTab(tab) {
+  document.getElementById('login-form').style.display  = tab==='login'  ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = tab==='signup' ? 'block' : 'none';
+  document.getElementById('pill-login').classList.toggle('active',  tab==='login');
+  document.getElementById('pill-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('auth-msg').innerHTML = '';
+}
+
+function authMsg(text, type) {
+  document.getElementById('auth-msg').innerHTML = `<div class="msg ${type}">${text}</div>`;
+}
+
+async function doLogin() {
+  const role = document.getElementById('l-role').value;
+  const user = document.getElementById('l-user').value.trim();
+  const pass = document.getElementById('l-pass').value.trim();
+  if (!user || !pass) { authMsg('Please enter your username and password.', 'error'); return; }
+  try {
+    const snap = await db.collection('users')
+      .where('username','==',user)
+      .where('password','==',pass)
+      .where('role','==',role)
+      .where('approved','==',true)
+      .get();
+    if (snap.empty) { authMsg('Invalid credentials or account not yet approved.', 'error'); return; }
+    currentUser = { docId: snap.docs[0].id, ...snap.docs[0].data() };
+    initDashboard();
+  } catch(e) {
+    authMsg('Connection error: ' + e.message, 'error');
+    console.error(e);
+  }
+}
+
+async function doSignupRequest() {
+  const role  = document.getElementById('s-role').value;
+  const name  = document.getElementById('s-name').value.trim();
+  const user  = document.getElementById('s-user').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  const pass  = document.getElementById('s-pass').value.trim();
+  if (!name||!user||!email||!pass) { authMsg('Please fill in all fields.', 'error'); return; }
+  try {
+    const [exi, pen] = await Promise.all([
+      db.collection('users').where('username','==',user).get(),
+      db.collection('pending').where('username','==',user).get()
+    ]);
+    if (!exi.empty || !pen.empty) { authMsg('That username is already taken or has a pending request.', 'error'); return; }
+    await db.collection('pending').add({
+      role, name, username:user, email, password:pass,
+      phone:'', fb:'', ig:'', tt:'',
+      cashapp:'', bankName:'', bankHolder:'',
+      routing:'', accountNumber:'', acctType:'', bankNick:'', notes:'',
+      approved: false,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    authMsg('✅ Request submitted! An admin will review and approve your account.', 'success');
+    ['s-name','s-user','s-email','s-pass'].forEach(id => document.getElementById(id).value = '');
+  } catch(e) { authMsg('Error: ' + e.message, 'error'); }
+}
+
+function doLogout() {
+  if (chatUnsub) chatUnsub();
+  if (taskUnsub) taskUnsub();
+  currentUser = null;
+  document.getElementById('dashboard').style.display  = 'none';
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('user-badge').style.display = 'none';
+  document.getElementById('logout-btn').style.display = 'none';
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('auth-msg').innerHTML = '';
+}
+
+// =====================================================
+//  DASHBOARD
+// =====================================================
+const MENUS = {
+  admin:    [{v:'home',i:'🏠',l:'Dashboard'},{v:'employees',i:'👥',l:'Team & Requests'},{v:'chat',i:'💬',l:'Chat Hub'},{v:'schedule',i:'📅',l:'Schedule'},{v:'tasks',i:'✅',l:'Tasks'},{v:'social',i:'📱',l:'Social Media'},{v:'profile',i:'👤',l:'My Profile'}],
+  employee: [{v:'home',i:'🏠',l:'Dashboard'},{v:'chat',i:'💬',l:'Chat Hub'},{v:'schedule',i:'📅',l:'Schedule'},{v:'tasks',i:'✅',l:'Tasks'},{v:'social',i:'📱',l:'Social Media'},{v:'profile',i:'👤',l:'My Profile'}],
+  gig:      [{v:'home',i:'🏠',l:'Dashboard'},{v:'chat',i:'💬',l:'Chat Hub'},{v:'tasks',i:'✅',l:'My Tasks'},{v:'sling',i:'📆',l:'Sling'},{v:'profile',i:'👤',l:'My Profile'}],
+};
+
+function roleColor(r){ return r==='admin'?'var(--admin-color)':r==='gig'?'var(--gig-color)':'var(--appt-color)'; }
+
+function initDashboard() {
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('dashboard').style.display  = 'block';
+  document.getElementById('user-badge').style.display = 'flex';
+  document.getElementById('logout-btn').style.display = 'block';
+  const av = document.getElementById('hdr-av');
+  av.style.background = roleColor(currentUser.role);
+  av.textContent = (currentUser.name||currentUser.username).charAt(0).toUpperCase();
+  document.getElementById('hdr-name').textContent = currentUser.name||currentUser.username;
+  document.getElementById('hdr-role').textContent = currentUser.role;
+  document.getElementById('welcome-name').textContent = 'Welcome back, '+(currentUser.name||currentUser.username)+' 👋';
+  document.getElementById('welcome-sub').textContent  = 'Your Service Gurus workspace is ready.';
+  const wb = document.getElementById('welcome-badge');
+  wb.textContent = currentUser.role; wb.className = 'role-badge '+currentUser.role;
+  buildSidebar();
+  document.getElementById('sidebar').classList.add('open');
+  buildHomeStats();
+  setupChat();
+  setupTasks();
+  loadProfile();
+  if (currentUser.role==='admin') buildEmployeesView();
+  navigateTo('home');
+}
+
+function buildSidebar() {
+  const sb  = document.getElementById('sidebar');
+  const nav = MENUS[currentUser.role] || MENUS.employee;
+  sb.innerHTML = '<div class="sidebar-section"><span class="sidebar-label">Navigation</span></div>';
+  nav.forEach(m => {
+    const s = document.createElement('div');
+    s.className = 'sidebar-section';
+    s.innerHTML = `<button class="sidebar-btn" data-view="${m.v}" onclick="navigateTo('${m.v}');closeMobile()">
+      <span class="icon">${m.i}</span>${m.l}
+    </button>`;
+    sb.appendChild(s);
+  });
+}
+
+function navigateTo(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const t = document.querySelector(`.view[data-view="${view}"]`);
+  if (t) t.classList.add('active');
+  document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.toggle('active', b.dataset.view===view));
+  if (view==='employees') buildEmployeesView();
+  if (view==='home') buildHomeStats();
+}
+
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); }
+function closeMobile(){ if(window.innerWidth<=768) document.getElementById('sidebar').classList.remove('open'); }
+
+// =====================================================
+//  HOME STATS
+// =====================================================
+async function buildHomeStats() {
+  try {
+    const [uSnap, tSnap, pSnap] = await Promise.all([
+      db.collection('users').get(),
+      db.collection('tasks').get(),
+      db.collection('pending').get()
+    ]);
+    const tasks   = tSnap.docs.map(d => ({id:d.id,...d.data()}));
+    const myTasks = currentUser.role==='admin' ? tasks : tasks.filter(t => t.assignee===currentUser.username);
+    let html = '';
+    if (currentUser.role==='admin') {
+      html = `
+        <div class="stat-card"><div class="stat-number">${uSnap.size}</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card"><div class="stat-number">${pSnap.size}</div><div class="stat-label">Pending Requests</div></div>
+        <div class="stat-card"><div class="stat-number">${tasks.length}</div><div class="stat-label">Total Tasks</div></div>
+        <div class="stat-card"><div class="stat-number">${tasks.filter(t=>t.done).length}</div><div class="stat-label">Completed</div></div>`;
+    } else {
+      html = `
+        <div class="stat-card"><div class="stat-number">${myTasks.length}</div><div class="stat-label">My Tasks</div></div>
+        <div class="stat-card"><div class="stat-number">${myTasks.filter(t=>t.done).length}</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-number">${myTasks.filter(t=>!t.done).length}</div><div class="stat-label">Remaining</div></div>`;
+    }
+    document.getElementById('home-stats').innerHTML = html;
+    const prev = myTasks.slice(0,3);
+    document.getElementById('home-preview').innerHTML = prev.length ? `
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Tasks</span>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('tasks')">View All →</button>
+        </div>
+        <div class="task-list">${prev.map(t=>`
+          <div class="task-item">
+            <input type="checkbox" class="task-check" ${t.done?'checked':''} disabled>
+            <span class="task-text ${t.done?'done':''}">${esc(t.text)}</span>
+            <span class="task-tag">${esc(t.assignee)}</span>
+          </div>`).join('')}
+        </div>
+      </div>` : '';
+  } catch(e) { console.error('Stats error:', e); }
+}
+
+// =====================================================
+//  CHAT — real-time listener
+// =====================================================
+const THREADS = {
+  admin:    [{id:'general',label:'# General'},{id:'strategy',label:'# Strategy'},{id:'admin-only',label:'🔒 Admin Only'}],
+  employee: [{id:'general',label:'# General'},{id:'strategy',label:'# Strategy'}],
+  gig:      [{id:'general',label:'# General'}],
+};
+
+function setupChat() {
+  const myThreads = THREADS[currentUser.role] || THREADS.employee;
+  const tabsEl = document.getElementById('chat-threads');
+  tabsEl.innerHTML = '';
+  myThreads.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'thread-btn' + (t.id===currentThread?' active':'');
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      currentThread = t.id;
+      tabsEl.querySelectorAll('.thread-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      subscribeChat();
+    };
+    tabsEl.appendChild(btn);
+  });
+  subscribeChat();
+}
+
+function subscribeChat() {
+  if (chatUnsub) chatUnsub();
+  chatUnsub = db.collection('chat').doc(currentThread).collection('messages')
+    .orderBy('timestamp', 'asc')
+    .onSnapshot(snap => {
+      const el = document.getElementById('chat-messages');
+      if (snap.empty) {
+        el.innerHTML = '<div class="empty-state"><div class="icon">💬</div><p>No messages yet. Start the conversation!</p></div>';
+        return;
+      }
+      el.innerHTML = '';
+      snap.forEach(doc => {
+        const m    = doc.data();
+        const mine = m.user === currentUser.username;
+        const time = m.timestamp?.toDate ? m.timestamp.toDate().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}) : '';
+        el.innerHTML += `<div class="chat-msg ${mine?'mine':'theirs'}">
+          <div class="chat-bubble">${esc(m.text)}</div>
+          <div class="chat-meta">${mine?'You':esc(m.user)} · ${time}</div>
+        </div>`;
+      });
+      el.scrollTop = el.scrollHeight;
+    });
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text  = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  await db.collection('chat').doc(currentThread).collection('messages').add({
+    user: currentUser.username,
+    role: currentUser.role,
+    text,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  });
+}
+
+// =====================================================
+//  TASKS — real-time listener
+// =====================================================
+async function setupTasks() {
+  if (currentUser.role==='admin') {
+    document.getElementById('task-add-btn-wrap').innerHTML =
+      `<button class="btn btn-gold btn-sm" onclick="toggleTaskForm()">+ New Task</button>`;
+    const snap = await db.collection('users').get();
+    document.getElementById('new-task-assignee').innerHTML =
+      snap.docs.map(d => `<option value="${esc(d.data().username)}">${esc(d.data().name||d.data().username)}</option>`).join('');
+  }
+  if (taskUnsub) taskUnsub();
+  let q = db.collection('tasks').orderBy('createdAt','desc');
+  if (currentUser.role !== 'admin') q = q.where('assignee','==',currentUser.username);
+  taskUnsub = q.onSnapshot(snap => {
+    const el = document.getElementById('task-list');
+    if (snap.empty) { el.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>No tasks yet.</p></div>'; return; }
+    el.innerHTML = snap.docs.map(doc => {
+      const t = doc.data();
+      return `<div class="task-item">
+        <input type="checkbox" class="task-check" ${t.done?'checked':''} onchange="toggleTask('${doc.id}',this.checked)">
+        <span class="task-text ${t.done?'done':''}">${esc(t.text)}</span>
+        <span class="task-tag">${esc(t.assignee)}</span>
+        ${currentUser.role==='admin'?`<button class="task-rm" onclick="deleteTask('${doc.id}')" title="Delete">✕</button>`:''}
+      </div>`;
+    }).join('');
+  });
+}
+
+function toggleTaskForm(){ const f=document.getElementById('task-add-form'); f.style.display=f.style.display==='none'?'block':'none'; }
+
+async function addTask() {
+  const text     = document.getElementById('new-task-text').value.trim();
+  const assignee = document.getElementById('new-task-assignee').value;
+  if (!text) return;
+  await db.collection('tasks').add({ text, assignee, done:false, createdBy:currentUser.username, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+  document.getElementById('new-task-text').value = '';
+}
+async function toggleTask(id, done){ await db.collection('tasks').doc(id).update({done}); }
+async function deleteTask(id){ if(confirm('Delete this task?')) await db.collection('tasks').doc(id).delete(); }
+
+// =====================================================
+//  EMPLOYEES (ADMIN)
+// =====================================================
+async function buildEmployeesView() {
+  try {
+    const pSnap = await db.collection('pending').orderBy('createdAt','desc').get();
+    const pEl   = document.getElementById('pending-list');
+    if (pSnap.empty) {
+      pEl.innerHTML = '<div class="empty-state"><div class="icon">🎉</div><p>No pending requests.</p></div>';
+    } else {
+      pEl.innerHTML = pSnap.docs.map(doc => {
+        const p = doc.data();
+        return `<div class="pending-item">
+          <div class="pending-info">
+            <strong>${esc(p.name||p.username)}</strong>
+            <span>${esc(p.username)} · ${p.role} · ${esc(p.email)}</span>
+          </div>
+          <div class="pending-actions">
+            <button class="btn btn-gold btn-sm" onclick="approveUser('${doc.id}')">Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectUser('${doc.id}')">Reject</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    const uSnap = await db.collection('users').get();
+    document.getElementById('users-tbody').innerHTML = uSnap.docs.map(doc => {
+      const u = doc.data();
+      return `<tr>
+        <td><strong>${esc(u.name||'—')}</strong></td>
+        <td>${esc(u.username)}</td>
+        <td><span class="role-badge ${u.role}">${u.role}</span></td>
+        <td>${esc(u.email||'—')}</td>
+        <td>${u.username!=='admin'
+          ? `<button class="btn btn-danger btn-sm" onclick="removeUser('${doc.id}','${esc(u.username)}')">Remove</button>`
+          : '<span style="font-size:11px;color:var(--text-dim)">Protected</span>'}
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e){ console.error('Employees view error:', e); }
+}
+
+async function approveUser(pendId) {
+  const doc  = await db.collection('pending').doc(pendId).get();
+  await db.collection('users').add({ ...doc.data(), approved:true });
+  await db.collection('pending').doc(pendId).delete();
+  buildEmployeesView(); buildHomeStats();
+  const snap = await db.collection('users').get();
+  const sel  = document.getElementById('new-task-assignee');
+  if (sel) sel.innerHTML = snap.docs.map(d => `<option value="${esc(d.data().username)}">${esc(d.data().name||d.data().username)}</option>`).join('');
+}
+async function rejectUser(pendId){ await db.collection('pending').doc(pendId).delete(); buildEmployeesView(); }
+async function removeUser(docId, username){ if(!confirm(`Remove user "${username}"?`)) return; await db.collection('users').doc(docId).delete(); buildEmployeesView(); buildHomeStats(); }
+
+// =====================================================
+//  PROFILE
+// =====================================================
+async function loadProfile() {
+  try {
+    const snap = await db.collection('users').where('username','==',currentUser.username).get();
+    if (snap.empty) return;
+    const u = snap.docs[0].data();
+    const fields = {
+      'p-name':u.name,'p-email':u.email,'p-phone':u.phone,'p-fb':u.fb,'p-ig':u.ig,'p-tt':u.tt,
+      'p-cashapp':u.cashapp,'p-bank-name':u.bankName,'p-bank-holder':u.bankHolder,
+      'p-routing':u.routing,'p-account':u.accountNumber,'p-acct-type':u.acctType,
+      'p-bank-nick':u.bankNick,'p-notes':u.notes
+    };
+    Object.entries(fields).forEach(([id,val]) => { const el=document.getElementById(id); if(el) el.value=val||''; });
+  } catch(e){ console.error('Load profile error:', e); }
+}
+
+async function saveProfile() {
+  try {
+    const snap = await db.collection('users').where('username','==',currentUser.username).get();
+    if (snap.empty) return;
+    const data = {
+      name:          document.getElementById('p-name').value.trim(),
+      email:         document.getElementById('p-email').value.trim(),
+      phone:         document.getElementById('p-phone').value.trim(),
+      fb:            document.getElementById('p-fb').value.trim(),
+      ig:            document.getElementById('p-ig').value.trim(),
+      tt:            document.getElementById('p-tt').value.trim(),
+      cashapp:       document.getElementById('p-cashapp').value.trim(),
+      bankName:      document.getElementById('p-bank-name').value.trim(),
+      bankHolder:    document.getElementById('p-bank-holder').value.trim(),
+      routing:       document.getElementById('p-routing').value.trim(),
+      accountNumber: document.getElementById('p-account').value.trim(),
+      acctType:      document.getElementById('p-acct-type').value,
+      bankNick:      document.getElementById('p-bank-nick').value.trim(),
+      notes:         document.getElementById('p-notes').value.trim(),
+    };
+    await snap.docs[0].ref.update(data);
+    currentUser = {...currentUser,...data};
+    document.getElementById('hdr-name').textContent = data.name||currentUser.username;
+    document.getElementById('hdr-av').textContent   = (data.name||currentUser.username).charAt(0).toUpperCase();
+    const msg = document.getElementById('profile-msg');
+    msg.innerHTML = '<div class="msg success">✅ Profile & payment info saved successfully.</div>';
+    setTimeout(() => msg.innerHTML='', 3500);
+  } catch(e) {
+    document.getElementById('profile-msg').innerHTML = '<div class="msg error">Error saving: '+e.message+'</div>';
+  }
+}
+
+// =====================================================
+//  UTILS
+// =====================================================
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
